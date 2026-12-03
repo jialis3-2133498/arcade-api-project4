@@ -1,5 +1,6 @@
 import { MongoClient } from "mongodb";
-import type { User, Session } from "./types.js";
+import type { User, Session, Game } from "./types.js";
+
 
 const uri = process.env.MONGODB_URI;
 
@@ -11,6 +12,7 @@ export const db = client.db("arcade");
 
 export const users = db.collection<User>("users");
 export const sessions = db.collection<Session>("sessions");
+export const games = db.collection<Game>("games");
 
 export async function connectDB() {
 

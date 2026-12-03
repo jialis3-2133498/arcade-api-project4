@@ -2,6 +2,7 @@ import { serve } from '@hono/node-server'
 import { Hono } from 'hono'
 import { connectDB, initializeIndexes } from "./db.js";
 import auth from "./routes/auth.js";
+import gameRouter from './routes/games.js';
 
 const app = new Hono()
 
@@ -9,6 +10,7 @@ app.get('/', (c) => {
   return c.text('Hello Hono!')
 })
 app.route("/api/auth", auth);
+app.route("api/games", gameRouter);
 
 await connectDB();
 await initializeIndexes();
