@@ -13,6 +13,10 @@ app.route("/api/auth", auth);
 await connectDB();
 await initializeIndexes();
 
+app.onError((error, c) => {
+  console.error("Unexpected error:", error.name);
+  return c.json({ error: "Internal server error" }, 500);
+});
 serve({
   fetch: app.fetch,
   port: 3000
