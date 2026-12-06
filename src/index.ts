@@ -10,7 +10,7 @@ app.get('/', (c) => {
 	return c.text('Hello Hono!');
 });
 app.route('/api/auth', auth);
-app.route('api/games', gameRouter);
+app.route('/api/games', gameRouter);
 
 await connectDB();
 await initializeIndexes();
@@ -19,12 +19,14 @@ app.onError((error, c) => {
 	console.error('Unexpected error:', error.name);
 	return c.json({ error: 'Internal server error' }, 500);
 });
+
 serve(
-	{
-		fetch: app.fetch,
-		port: 3000
-	},
-	(info) => {
-		console.log(`Server is running on http://localhost:${info.port}`);
-	}
+    {
+        fetch: app.fetch,
+        port: Number(process.env.PORT || 3000),
+        hostname: '0.0.0.0'
+    },
+    (info) => {
+        console.log(`Server is running on port ${info.port}`);
+    }
 );
