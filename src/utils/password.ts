@@ -1,20 +1,16 @@
-import bcrypt from "bcrypt";
+import bcrypt from 'bcrypt';
 
 export async function reallyReallySecureHashPassword(
-    password: string
+	password: string
 ): Promise<string> {
-    const passwordHash = await bcrypt.hash(password, 12);
-    return passwordHash;
+	const passwordHash = await bcrypt.hash(password, 12);
+	return passwordHash;
 }
 
 export async function reallyReallySecureVerifyPassword(
-    password: string,
-    passwordHash: string
+	password: string,
+	passwordHash: string
 ): Promise<boolean> {
-    const isPasswordValid = await bcrypt.compare(
-            password,
-            passwordHash
-        );
-    return isPasswordValid;
-
+	const isPasswordValid = await bcrypt.compare(password, passwordHash);
+	return isPasswordValid;
 }
