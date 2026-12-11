@@ -7,7 +7,7 @@ if (!uri) {
 	throw new Error('MONGODB_URI is not defined');
 }
 const client = new MongoClient(uri);
-export const db = client.db('arcade');
+export const db = client.db('arcade_project4');
 
 export const users = db.collection<User>('users');
 export const sessions = db.collection<Session>('sessions');
