@@ -1,4 +1,5 @@
 import type { ObjectId } from 'mongodb';
+import type { createRandomBoard } from '@jialisheng/arcade-core';
 
 export interface User {
 	_id: ObjectId;
@@ -12,13 +13,8 @@ export interface Session {
 	userId: ObjectId;
 	expiresAt: Date;
 }
-
-export interface Cell {
-	shipName: string | null;
-	fired: boolean;
-}
-
-export type Board = Cell[][];
+export type Board = ReturnType<typeof createRandomBoard>;
+export type Cell = Board[number][number];
 
 export type GameStatus = 'waiting' | 'active' | 'completed';
 
