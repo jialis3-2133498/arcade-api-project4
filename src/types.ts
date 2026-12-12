@@ -1,5 +1,6 @@
 import type { ObjectId } from 'mongodb';
 import type { createRandomBoard } from '@jialisheng/arcade-core';
+import type { Player, GameResult } from '@jialisheng/arcade-core';
 
 export interface User {
 	_id: ObjectId;
@@ -30,4 +31,17 @@ export interface Game {
 	createdAt: Date;
 	updatedAt: Date;
 	version: number;
+}
+
+export interface TheMindGame {
+	_id: ObjectId;
+	roomId: string;
+	creatorId: string;
+	players: Pick<Player, 'playerId' | 'username'>[];
+	status: string;
+	result: Exclude<GameResult, null>;
+	level: number;
+	lives: number;
+	finishedAt: Date;
+
 }
