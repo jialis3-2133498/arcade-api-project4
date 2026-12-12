@@ -1,4 +1,6 @@
 import type { ObjectId } from 'mongodb';
+import type { createRandomBoard } from '@jialisheng/arcade-core';
+import type { Player, GameResult } from '@jialisheng/arcade-core';
 
 export interface User {
 	_id: ObjectId;
@@ -12,13 +14,8 @@ export interface Session {
 	userId: ObjectId;
 	expiresAt: Date;
 }
-
-export interface Cell {
-	shipName: string | null;
-	fired: boolean;
-}
-
-export type Board = Cell[][];
+export type Board = ReturnType<typeof createRandomBoard>;
+export type Cell = Board[number][number];
 
 export type GameStatus = 'waiting' | 'active' | 'completed';
 
@@ -34,4 +31,17 @@ export interface Game {
 	createdAt: Date;
 	updatedAt: Date;
 	version: number;
+}
+
+export interface TheMindGame {
+	_id: ObjectId;
+	roomId: string;
+	creatorId: string;
+	players: Pick<Player, 'playerId' | 'username'>[];
+	status: string;
+	result: Exclude<GameResult, null>;
+	level: number;
+	lives: number;
+	finishedAt: Date;
+
 }

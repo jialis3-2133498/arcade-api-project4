@@ -1,5 +1,5 @@
 import { MongoClient } from 'mongodb';
-import type { User, Session, Game } from './types.js';
+import type { User, Session, Game, TheMindGame } from './types.js';
 
 const uri = process.env.MONGODB_URI;
 
@@ -12,6 +12,7 @@ export const db = client.db('arcade_project4');
 export const users = db.collection<User>('users');
 export const sessions = db.collection<Session>('sessions');
 export const games = db.collection<Game>('games');
+export const theMindGames = db.collection<TheMindGame>('theMindGames');
 
 export async function connectDB() {
 	await client.connect();
@@ -23,5 +24,6 @@ export async function connectDB() {
 export async function initializeIndexes() {
 	await users.createIndex({ email: 1 }, { unique: true }, {});
 	await sessions.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }, {});
+	await theMindGames.createIndex({ roomId: 1}, { unique: true }, {});
 	console.log('Successfully created indexes');
 }
