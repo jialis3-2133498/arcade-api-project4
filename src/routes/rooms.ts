@@ -48,7 +48,7 @@ roomRouter.get('/', async (c) => {
     });
     return c.json({
         'rooms': clientGameStates
-    }, 201);
+    }, 200);
 });
 
 roomRouter.get('/:id', async (c) => {
