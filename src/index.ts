@@ -3,6 +3,7 @@ import { Hono } from 'hono';
 import { connectDB, initializeIndexes } from './db.js';
 import auth from './routes/auth.js';
 import gameRouter from './routes/games.js';
+import roomRouter from './routes/rooms.js';
 
 const app = new Hono();
 
@@ -11,6 +12,7 @@ app.get('/', (c) => {
 });
 app.route('/api/auth', auth);
 app.route('/api/games', gameRouter);
+app.route('/api/rooms', roomRouter);
 
 await connectDB();
 await initializeIndexes();
