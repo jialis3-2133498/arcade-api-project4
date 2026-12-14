@@ -4,7 +4,6 @@ import assert from 'node:assert/strict';
 import {
     createRoom,
     getRoom,
-    listRooms,
     joinRoom,
     updateRoom,
     toClientGameState
