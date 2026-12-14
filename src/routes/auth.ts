@@ -9,6 +9,7 @@ import {
 	reallyReallySecureHashPassword,
 	reallyReallySecureVerifyPassword
 } from '../utils/password.js';
+import { generateSocketTicket } from '../utils/socketTicket.js';
 
 const auth = new Hono();
 
@@ -193,4 +194,24 @@ auth.get('/me', async (c) => {
 		200
 	);
 });
+
+auth.post('/socket-ticket', async (c) => {
+	const userId = await getUserId(c);
+	if (userId === null) {
+		return c.json({ error: 'Invalid session' }, 401);
+	}
+	const user = await users.findOne({
+		_id: userId
+	});
+	if (!user) {
+		return c.json({ error: 'User does not exist' }, 401);
+	}
+
+	const socketTicket = generateSocketTicket(userId.toString());
+	
+	return c.json({
+		"ticket": socketTicket
+	}, 200);
+});
+
 export default auth;
