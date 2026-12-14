@@ -3,8 +3,7 @@ import { getRoom, updateRoom } from './roomLobby.js';
 import { 
     dealLevel, 
     playCard, 
-    isLevelComplete, 
-    isGameOver, 
+    isLevelComplete,
     MAX_LEVEL} from '@jialisheng/arcade-core'
 
 const INITIAL_GAME_LEVEL = 1;
@@ -103,9 +102,9 @@ export function playGameCard(
             );
             updatedGameState.hands = {};
 
-            for (let i=0; i<roomGameState.players.length; i++) {
-                const player = roomGameState.players[i];
-                roomGameState.hands[player.playerId] = dealtHands[i];
+            for (let i=0; i<updatedGameState.players.length; i++) {
+                const player = updatedGameState.players[i];
+                updatedGameState.hands[player.playerId] = dealtHands[i];
             }
             updatedGameState.pile = [];
         }
@@ -129,7 +128,7 @@ export function leaveGame(
         throw new Error('Player does not exist');
     }
     currentPlayer.connected = false;
-    
+
     if (roomGameState.status === 'waiting'
     ) {
         if (playerId === roomGameState.creatorId) {
