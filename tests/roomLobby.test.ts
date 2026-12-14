@@ -4,11 +4,11 @@ import assert from 'node:assert/strict';
 import {
     createRoom,
     getRoom,
-    listRooms,
     joinRoom,
     updateRoom,
     toClientGameState
-} from '../dist/services/roomLobby.js';
+} from '../src/services/roomLobby.js';
+import type{ GameState } from '@jialisheng/arcade-core';
 
 test('createRoom initializes a waiting room', () => {
     const room = createRoom('p1', 'Alice');
@@ -45,7 +45,7 @@ test('getRoom retrieves an existing room', () => {
     assert.deepEqual(getRoom(room.roomId), room);
 });
 
-test('getRoom retrieves udefined for an invalid ID', () => {
+test('getRoom retrieves undefined for an invalid ID', () => {
     assert.equal(getRoom('nonexist-room'), undefined);
 });
 
@@ -102,7 +102,7 @@ test('joinRoom allows an existing player to rejoin', () => {
 
 test('updateRoom replaces the existing state', () => {
     const room = createRoom('p1', 'Alice');
-    const newState = {
+    const newState: GameState = {
         ...room,
         status: 'playing',
         lives: 2
