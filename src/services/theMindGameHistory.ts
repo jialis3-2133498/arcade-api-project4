@@ -25,10 +25,20 @@ export async function saveCompletedGame(
         lives: state.lives,
         finishedAt: new Date()
     };
-    await theMindGames.updateOne(
+    console.log('Saving completed game:', state.roomId, state.result);
+
+    const result = await theMindGames.updateOne(
         { roomId: state.roomId },
         { $setOnInsert: document },
-        // upsert = update + insert
         { upsert: true }
     );
+
+    console.log('Completed game persistence:', {
+        roomId: state.roomId,
+        acknowledged: result.acknowledged,
+        matchedCount: result.matchedCount,
+        modifiedCount: result.modifiedCount,
+        upsertedCount: result.upsertedCount,
+        upsertedId: result.upsertedId
+    });
 }
