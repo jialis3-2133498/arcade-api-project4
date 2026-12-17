@@ -1,3 +1,4 @@
+// Database Document Types
 import type { ObjectId } from 'mongodb';
 import type { createRandomBoard } from '@jialisheng/arcade-core';
 import type { Player, GameResult } from '@jialisheng/arcade-core';
@@ -37,8 +38,13 @@ export interface TheMindGame {
 	_id: ObjectId;
 	roomId: string;
 	creatorId: string;
+
+	// In the arcade-core, Player has 'playerId', 'username', and 'connected'
+	// But we do not need 'connected' info in our database
 	players: Pick<Player, 'playerId' | 'username'>[];
 	status: string;
+
+	// In arcade-core, result can be null, but we do not need result in DB
 	result: Exclude<GameResult, null>;
 	level: number;
 	lives: number;

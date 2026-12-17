@@ -1,13 +1,13 @@
 import bcrypt from 'bcrypt';
 
-export async function reallyReallySecureHashPassword(
+export async function hashPassword(
 	password: string
 ): Promise<string> {
 	const passwordHash = await bcrypt.hash(password, 12);
 	return passwordHash;
 }
 
-export async function reallyReallySecureVerifyPassword(
+export async function verifyPassword(
 	password: string,
 	passwordHash: string
 ): Promise<boolean> {

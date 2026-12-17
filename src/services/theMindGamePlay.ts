@@ -55,6 +55,7 @@ export function playGameCard(
     level: number,
     card: number
 ): GameState {
+    // Business Logic Validation
     const roomGameState = getRoom(roomId);
     if (!roomGameState) {
         throw new Error('Room does not exist');

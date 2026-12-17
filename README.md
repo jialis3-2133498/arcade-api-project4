@@ -253,6 +253,7 @@ A successful response includes the shot coordinates, hit result, sunk ship name,
 | POST | `/api/rooms` | Create a new The Mind room |
 | GET | `/api/rooms/:id` | Retrieve the room's client-visible game state |
 | POST | `/api/rooms/:id/players` | Join a room or retrieve an existing membership |
+| GET | `/api/rooms/:id/history` | Retrieve a completed game record from MongoDB |
 
 All room endpoints require authentication.
 
@@ -293,6 +294,23 @@ New players cannot join a full room, a game already in progress, or a finished g
 An existing member can rejoin an unfinished game without creating a duplicate membership.
 
 HTTP room membership and WebSocket room subscription are separate operations. Joining a room through HTTP does not automatically establish a real-time connection.
+
+#### Retrieve a Completed Game
+
+`GET /api/rooms/:id/history`
+
+Requires authentication and game membership. This endpoint retrieves a completed The Mind game record from MongoDB using its room ID rather than its MongoDB document ID.
+
+The response contains the completed game record, including the players, final level, remaining lives, game result, and completion timestamp.
+
+| Status Code | Description |
+|---|---|
+| 200 | Completed game retrieved successfully |
+| 401 | Invalid or missing session |
+| 403 | The authenticated user is not a participant |
+| 404 | Completed game record does not exist |
+
+Unlike `GET /api/rooms/:id`, which retrieves the in-memory room state, this endpoint retrieves persistent data that remains available after a server restart.
 
 ## WebSocket Service
 
@@ -595,6 +613,18 @@ A player is marked as connected after successfully authenticating and subscribin
 
 When a connection closes, the server updates the player's connection status and broadcasts the updated state to the remaining players.
 
+### Ping/Pong Heartbeat
+
+The WebSocket server uses a protocol-level Ping/Pong heartbeat to detect unresponsive connections.
+
+Every 10 seconds, the server checks its open WebSocket connections and sends a Ping frame. Connection health is tracked using a WeakMap. Receiving a Pong frame marks the connection as responsive.
+
+If a connection fails to respond before the next heartbeat check, the server terminates it. This triggers the existing connection cleanup and, for players in active games, the 60-second reconnection mechanism.
+
+Under normal conditions, an unresponsive connection can be detected within approximately 10–20 seconds.
+
+Browsers automatically respond to WebSocket Ping frames, so no additional frontend message handlers or shared message types are required.
+
 ### Duplicate Connections
 
 Each WebSocket connection has a unique connection identifier represented by a JavaScript Symbol.
@@ -653,6 +683,10 @@ Each completed game record contains:
 Private hands, the public card pile, and temporary player connection statuses are not persisted in completed The Mind game records.
 
 A unique index on the room ID and an upsert operation prevent multiple records from being created for the same completed game.
+
+Completed The Mind games can be retrieved through `GET /api/rooms/:id/history`. Access is restricted to authenticated users who participated in the game.
+
+This endpoint queries MongoDB directly and does not depend on the in-memory room state.
 
 ## TypeScript Technical Challenge
 
@@ -753,12 +787,19 @@ Functional testing covered:
 - Gameplay resumption
 - The 60-second reconnection timeout
 - Completed game persistence
+- Completed game retrieval from MongoDB by room ID
+- WebSocket Ping/Pong heartbeat
+- Automatic termination of unresponsive WebSocket connections
 
 A complete three-player game was successfully tested through all five levels, including 45 valid card plays.
 
 Four completed game records were verified in MongoDB, covering winning, losing, explicit departure, and reconnection timeout scenarios.
 
 AI-assisted temporary testing scripts were used for local functional verification. These scripts were executed against the running backend, and the results were reviewed manually.
+
+The completed game history endpoint was successfully tested using an authenticated participant's session and returned HTTP 200 with the corresponding MongoDB record.
+
+The heartbeat mechanism was verified using a temporary Node.js WebSocket client configured not to respond to Ping frames. The server successfully terminated the unresponsive connection after approximately 12.9 seconds.
 
 ### Validation Commands
 

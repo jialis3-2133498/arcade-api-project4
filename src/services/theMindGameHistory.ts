@@ -28,6 +28,7 @@ export async function saveCompletedGame(
     await theMindGames.updateOne(
         { roomId: state.roomId },
         { $setOnInsert: document },
+        // upsert = update + insert
         { upsert: true }
     );
 }

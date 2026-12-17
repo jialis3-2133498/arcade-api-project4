@@ -17,24 +17,42 @@ import { startGame, playGameCard, leaveGame } from '../services/theMindGamePlay.
 import { saveCompletedGame } from '../services/theMindGameHistory.js';
 
 const socketRouter = new Hono();
+
 type RoomConnection = {
     connectionId: symbol;
     ws: WSContext;
 };
+
+// roomConnections(WebSocket Connections) - Nested Map
+// Key is roomId
+// Value is an inner Map
+// In the inner Map, kep is the playerId, value is RoomConnection
 const roomConnections = new Map<string, Map<string, RoomConnection>>();
 const RECONNECTION_TIMEOUT_MS = 60_000;
+
+// reconnectionTimers - Nested Map
+// Key is roomId
+// Inner Map Key is playerID
+// Inner Map Value is a timer handle
 const reconnectionTimers = new Map<
     string, Map<string, ReturnType<typeof setTimeout>>
 >();
 
+// Closure ensures each player has their own connection
+// WebSocket is an event-driven programming
 socketRouter.get('/', upgradeWebSocket(() => {
     let playerId: string | null = null;
     let roomId: string | null = null;
     let authTimer: ReturnType<typeof setTimeout> | undefined;
+    
+    // Symbol() will create a unique value
+    // It helps us to distinguish each player's connections
     const connectionId = Symbol();
     
     return {
+        // Create the connection and start the timer for the authentication
         onOpen(event, ws) {
+            // Client has 10 seconds to finish the authentication
             authTimer = setTimeout(() => {
                 if (playerId === null) {
                     ws.close(1008, 'Authentication timeout');
@@ -43,7 +61,9 @@ socketRouter.get('/', upgradeWebSocket(() => {
             }, 10_000);
         },
 
+        // Receive the message from the client
         onMessage(event, ws) {
+            // Message Format Validation
             let message: unknown;
             try {
                 if (typeof event.data !== 'string') {
@@ -55,7 +75,7 @@ socketRouter.get('/', upgradeWebSocket(() => {
                 ws.close(1008, 'Invalid JSON');
                 return;
             }
-            // runtime validation
+            // Message Structure Validation
             if (
                 typeof message !== 'object' ||
                 message === null ||
@@ -65,7 +85,7 @@ socketRouter.get('/', upgradeWebSocket(() => {
                 ws.close(1008, 'Invalid Message');
                 return;
             }
-            // authentication validation
+            // Authentication validation - Who are you?
             if (playerId === null) {
                 if (
                     message.type !== 'authenticate' ||
@@ -81,6 +101,8 @@ socketRouter.get('/', upgradeWebSocket(() => {
                     return;
                }
 
+               // This ensures that the player dose not need to send ticket
+               // to the server once the player is verified
                playerId = verifiedPlayerId;
                clearTimeout(authTimer);
                const response: ServerMessage = {
@@ -91,6 +113,7 @@ socketRouter.get('/', upgradeWebSocket(() => {
                 return;
             }
             if (message.type === 'join_room') {
+                // Authorization Validation - In the right room?
                 if (!('roomId' in message) ||
                     typeof message.roomId !== 'string'
                 ) {
@@ -174,6 +197,7 @@ socketRouter.get('/', upgradeWebSocket(() => {
                     ws.close(1008, 'Not Connected');
                     return;
                 }
+                // Payload validation
                 if (
                     !('level' in message) ||
                     typeof message.level !== 'number' ||
@@ -216,6 +240,10 @@ socketRouter.get('/', upgradeWebSocket(() => {
                 }
                 return;
             }
+            // It only cancels the registration between the current socket 
+            // and the target room, but it did not close the connection.
+            // The client still can send the message, but the server will not
+            // allow the palyer to do anything once they left.
             if (message.type === 'leave_room') {
                 if (!('roomId' in message) ||
                     typeof message.roomId !== 'string'
@@ -271,6 +299,9 @@ socketRouter.get('/', upgradeWebSocket(() => {
             ws.send(JSON.stringify(response));
         },
 
+        // Close the WebSocket connection
+        // We close the connection, but did not delete players from 
+        // the GameState's room membership or Hand.
         onClose(event, ws) {
             clearTimeout(authTimer);
             if (playerId === null || roomId === null) {
@@ -312,7 +343,7 @@ socketRouter.get('/', upgradeWebSocket(() => {
     
 }));
 
-
+// Order matters: We create new Connection, and then close the old connection
 function registerConnection(
     roomId: string,
     playerId: string,
@@ -374,6 +405,9 @@ function cleanRegisterConnection(
     }
 }
 
+// It broadcast to other players about the game state, but different 
+// to each player. For the player themself, they can see their hand, but
+// for opponents, they can only see the card count.
 function broadcastRoomState(roomId: string): void {
     const roomGameState = getRoom(roomId);
     const connectionsToThisRoom = roomConnections.get(roomId);
@@ -381,6 +415,7 @@ function broadcastRoomState(roomId: string): void {
         return;
     }
     for (const [playerId, connection] of connectionsToThisRoom) {
+        // readyState === 1 means the Connection is OPEN now
         if(connection.ws.readyState === 1) {
             const clientGameState = toClientGameState(roomGameState, playerId);
             const response: ServerMessage = {
@@ -396,8 +431,12 @@ function broadcastRoomState(roomId: string): void {
     }
 }
 
+// 
 function saveFinishedGamesToDataBase(state: GameState): void {
     if (state.status === 'finished') {
+        // We use void not await because the gamestate is already stored
+        // In-Memory Map and we don't want the DB I/O slow down the real game
+        // broadcasting.
         void saveCompletedGame(state).catch(error => {
             console.error('Failed to save completed game:', error);
         })
@@ -447,6 +486,7 @@ function startReconnectionTimer(
     roomTimers.set(playerId, timer);
 }
 
+// Cancels the player themself's timer once they reconnect to the game
 function cancelReconnectionTimer(
     roomId: string,
     playerId: string
@@ -467,6 +507,7 @@ function cancelReconnectionTimer(
     
 }
 
+// Cancels the whole room's timer because the game is done
 function clearRoomReconnectionTimers(
     roomId: string
 ): void {
