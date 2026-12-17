@@ -6,8 +6,8 @@ import { randomUUID } from 'node:crypto';
 import { getCookie } from 'hono/cookie';
 import { getUserId } from '../middleware/auth.js';
 import {
-	reallyReallySecureHashPassword,
-	reallyReallySecureVerifyPassword
+	hashPassword,
+	verifyPassword
 } from '../utils/password.js';
 import { generateSocketTicket } from '../utils/socketTicket.js';
 
@@ -69,7 +69,7 @@ auth.post('/signup', async (c) => {
 	}
 
 	// Hash the password
-	const passwordHash = await reallyReallySecureHashPassword(password);
+	const passwordHash = await hashPassword(password);
 
 	// Construct a new user document
 	const newUser: User = {
@@ -136,7 +136,7 @@ auth.post('/login', async (c) => {
 	if (!user) {
 		return c.json({ error: 'Invalid email or password' }, 401);
 	}
-	const isPasswordValid = await reallyReallySecureVerifyPassword(
+	const isPasswordValid = await verifyPassword(
 		password,
 		user.passwordHash
 	);

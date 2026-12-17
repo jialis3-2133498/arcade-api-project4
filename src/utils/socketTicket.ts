@@ -9,6 +9,7 @@ const TICKET_DURATION_MS = 35_000;
 export function generateSocketTicket(
     playerId: string
 ): string {
+    // Only the backend keeps the secret key
     const secret = process.env.SOCKET_TICKET_SECRET;
     if (!secret) {
         throw new Error('secret does not exist');
